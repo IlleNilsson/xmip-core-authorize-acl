@@ -15,44 +15,13 @@
 //! ADR-0019 clause 7 has it. An attempt no entry matches is no opinion.
 
 use authorize::pattern::matches;
+use authorize::subject::Subject;
 use authorize::{Action, Attempt, Authorizer, Decision};
 use context::{AuthenticatedIdentity, IdentityFacts};
-use std::fmt;
-use xcore::{Layer, PartyId};
+use xcore::Layer;
 
 /// The manifest leaf, and the name a denial carries.
 pub const NAME: &str = "acl";
-
-/// Who an entry is about.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum Subject {
-    /// The identity resolved to this Party.
-    Party(PartyId),
-    /// The gate recorded this value, under any mechanism.
-    Identity(String),
-    /// Every identity the gates authenticated, anonymous included.
-    Anyone,
-}
-
-impl Subject {
-    fn matches(&self, identity: &AuthenticatedIdentity) -> bool {
-        match self {
-            Self::Party(party) => identity.party_id == Some(*party),
-            Self::Identity(value) => *value == identity.value,
-            Self::Anyone => true,
-        }
-    }
-}
-
-impl fmt::Display for Subject {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Party(party) => write!(f, "Party {party}"),
-            Self::Identity(value) => f.write_str(value),
-            Self::Anyone => f.write_str("anyone"),
-        }
-    }
-}
 
 /// What an entry concludes where it matches.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -180,7 +149,7 @@ impl Authorizer for Acl {
 mod tests {
     use super::*;
     use context::{Alignment, Verified};
-    use xcore::{Established, mechanism};
+    use xcore::{Established, PartyId, mechanism};
 
     fn tls(party: Option<PartyId>) -> IdentityFacts {
         let identity = AuthenticatedIdentity::new(
@@ -206,7 +175,7 @@ mod tests {
                 "partner-*",
             ))
             .entry(Entry::allow(
-                Subject::Identity("CN=partner-x.example".into()),
+                Subject::identity("CN=partner-x.example"),
                 None,
                 "Shipping",
             ))
