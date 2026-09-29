@@ -154,7 +154,7 @@ mod tests {
     fn tls(party: Option<PartyId>) -> IdentityFacts {
         let identity = AuthenticatedIdentity::new(
             mechanism::mutual_tls(),
-            "CN=partner-x.example",
+            "CN=party-x.example",
             Established::Passed,
             Verified::Proven,
         );
@@ -172,10 +172,10 @@ mod tests {
             .entry(Entry::allow(
                 Subject::Party(PartyId::new(1)),
                 Some(Action::Receive),
-                "partner-*",
+                "party-*",
             ))
             .entry(Entry::allow(
-                Subject::identity("CN=partner-x.example"),
+                Subject::identity("CN=party-x.example"),
                 None,
                 "Shipping",
             ))
@@ -185,7 +185,7 @@ mod tests {
     fn the_first_entry_that_matches_allows() {
         let decision = acl().decide(
             &tls(Some(PartyId::new(1))),
-            &Attempt::new(Action::Receive, "partner-x"),
+            &Attempt::new(Action::Receive, "party-x"),
         );
 
         assert_eq!(decision, Some(Decision::Allowed));
@@ -213,7 +213,7 @@ mod tests {
         assert_eq!(
             acl().decide(
                 &tls(Some(PartyId::new(2))),
-                &Attempt::new(Action::Receive, "partner-x")
+                &Attempt::new(Action::Receive, "party-x")
             ),
             None
         );
