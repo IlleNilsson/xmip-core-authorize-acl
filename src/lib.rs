@@ -185,7 +185,7 @@ mod tests {
     fn the_first_entry_that_matches_allows() {
         let decision = acl().decide(
             &tls(Some(PartyId::new(1))),
-            &Attempt::new(Action::Receive, "party-x"),
+            &Attempt::now(Action::Receive, "party-x"),
         );
 
         assert_eq!(decision, Some(Decision::Allowed));
@@ -198,7 +198,7 @@ mod tests {
         let decision = acl()
             .decide(
                 &tls(Some(PartyId::new(1))),
-                &Attempt::new(Action::Send, "Billing"),
+                &Attempt::now(Action::Send, "Billing"),
             )
             .expect("an opinion");
 
@@ -213,12 +213,12 @@ mod tests {
         assert_eq!(
             acl().decide(
                 &tls(Some(PartyId::new(2))),
-                &Attempt::new(Action::Receive, "party-x")
+                &Attempt::now(Action::Receive, "party-x")
             ),
             None
         );
         assert_eq!(
-            acl().decide(&tls(None), &Attempt::new(Action::Process, "Approval")),
+            acl().decide(&tls(None), &Attempt::now(Action::Process, "Approval")),
             None
         );
     }
@@ -232,7 +232,7 @@ mod tests {
             .entry(Entry::allow(Subject::Anyone, None, "Shipping"))
             .entry(Entry::deny(Subject::Anyone, None, "Shipping"));
         let decision = tie
-            .decide(&tls(None), &Attempt::new(Action::Send, "Shipping"))
+            .decide(&tls(None), &Attempt::now(Action::Send, "Shipping"))
             .expect("an opinion");
 
         assert_eq!(
@@ -246,7 +246,7 @@ mod tests {
             .entry(Entry::deny(Subject::Anyone, None, "Ship*"));
 
         assert_eq!(
-            no_tie.decide(&tls(None), &Attempt::new(Action::Send, "Shipping")),
+            no_tie.decide(&tls(None), &Attempt::now(Action::Send, "Shipping")),
             Some(Decision::Allowed),
             "first match wins where the lines differ"
         );
@@ -255,7 +255,7 @@ mod tests {
     #[test]
     fn an_identity_entry_matches_the_recorded_value_under_any_action() {
         assert_eq!(
-            acl().decide(&tls(None), &Attempt::new(Action::Process, "Shipping")),
+            acl().decide(&tls(None), &Attempt::now(Action::Process, "Shipping")),
             Some(Decision::Allowed)
         );
     }
