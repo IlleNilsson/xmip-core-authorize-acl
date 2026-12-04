@@ -3,7 +3,7 @@ name = "xmip-core-authorize-acl"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-authorize-acl"
+repository = "https://github.com/xmip-io/xmip-core-authorize-acl"
 description = "Access-control list: entries of subject, action, target pattern and allow or deny, first match wins and a contradicting pair is a denial. A xmip-core-authorize technology."
 publish.workspace = true
 
