@@ -18,5 +18,9 @@ authorize = { workspace = true }
 context = { workspace = true }
 xcore = { workspace = true }
 
+[dev-dependencies]
+# The mechanisms a test stands in with, which no module declares.
+xcore = { workspace = true, features = ["test-support"] }
+
 [lints]
 workspace = true

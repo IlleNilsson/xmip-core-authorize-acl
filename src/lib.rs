@@ -149,11 +149,12 @@ impl Authorizer for Acl {
 mod tests {
     use super::*;
     use context::{Alignment, Verified};
-    use xcore::{Established, PartyId, mechanism};
+    use xcore::mechanism::stand_in;
+    use xcore::{Established, PartyId};
 
     fn tls(party: Option<PartyId>) -> IdentityFacts {
         let identity = AuthenticatedIdentity::new(
-            mechanism::mutual_tls(),
+            stand_in::mutual_tls(),
             "CN=party-x.example",
             Established::Passed,
             Verified::Proven,
